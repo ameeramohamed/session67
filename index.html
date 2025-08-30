@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج سير العمل: تحديد المناطق المعرضة لخطر السيول</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .model-container {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .model-title {
+            text-align: center;
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .model-element {
+            padding: 0.6rem 1.2rem;
+            text-align: center;
+            font-weight: 600;
+            color: #1f2937;
+            border: 2px solid;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            min-width: 140px;
+            font-size: 0.875rem;
+        }
+        .data-input {
+            background-color: #dbeafe;
+            border-color: #93c5fd;
+            border-radius: 9999px;
+        }
+        .tool {
+            background-color: #fef9c3;
+            border-color: #fde047;
+            border-radius: 0.375rem;
+        }
+        .data-output {
+            background-color: #dcfce7;
+            border-color: #86efac;
+            border-radius: 9999px;
+        }
+        .arrow {
+            font-size: 1.875rem;
+            color: #6b7280;
+            margin: 0 0.75rem;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto model-container">
+        <h1 class="model-title">نموذج سير العمل (ModelBuilder) لتحديد مناطق خطر السيول (Hazard Map)</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-y-8 items-center">
+
+            <!-- Branch 1: Slope -->
+            <div class="col-span-3 flex justify-center"><div class="model-element data-input">نموذج الارتفاع الرقمي (DEM)</div></div>
+            <div class="col-span-1 flex justify-center"><div class="arrow">→</div></div>
+            <div class="col-span-3 flex justify-center"><div class="model-element tool">أداة Slope</div></div>
+            <div class="col-span-1 flex justify-center"><div class="arrow">→</div></div>
+            <div class="col-span-4 flex justify-center md:col-span-3"><div class="model-element data-output">خريطة الانحدار</div></div>
+
+            <!-- Branch 2: Proximity to Streams -->
+            <div class="col-span-3 flex justify-center"><div class="model-element data-input">شبكة الأودية</div></div>
+            <div class="col-span-1 flex justify-center"><div class="arrow">→</div></div>
+            <div class="col-span-3 flex justify-center"><div class="model-element tool">أداة Euclidean Distance</div></div>
+            <div class="col-span-1 flex justify-center"><div class="arrow">→</div></div>
+            <div class="col-span-4 flex justify-center md:col-span-3"><div class="model-element data-output">خريطة القرب من الأودية</div></div>
+            
+            <!-- Branch 3: Land Use -->
+            <div class="col-span-3 flex justify-center"><div class="model-element data-input">خريطة استخدام الأرض</div></div>
+            <div class="col-span-9"></div>
+
+            <!-- Branch 4: Soil Type -->
+            <div class="col-span-3 flex justify-center"><div class="model-element data-input">خريطة التربة</div></div>
+            <div class="col-span-9"></div>
+
+            <!-- Reclassify Stage -->
+            <div class="col-span-12 my-4 border-t-2 border-dashed border-gray-300"></div>
+            <div class="col-span-12 text-center text-lg font-bold text-gray-600">المرحلة الثانية: إعادة التصنيف (Reclassify) لتوحيد المعايير (مقياس من 1 إلى 5)</div>
+            
+            <div class="col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+                <div>
+                    <div class="model-element tool mx-auto">Reclassify (Slope)</div>
+                    <div class="text-2xl my-2">↓</div>
+                    <div class="model-element data-output mx-auto">Reclass_Slope</div>
+                </div>
+                <div>
+                    <div class="model-element tool mx-auto">Reclassify (Distance)</div>
+                    <div class="text-2xl my-2">↓</div>
+                    <div class="model-element data-output mx-auto">Reclass_Distance</div>
+                </div>
+                <div>
+                    <div class="model-element tool mx-auto">Reclassify (Land Use)</div>
+                    <div class="text-2xl my-2">↓</div>
+                    <div class="model-element data-output mx-auto">Reclass_LandUse</div>
+                </div>
+                <div>
+                    <div class="model-element tool mx-auto">Reclassify (Soil)</div>
+                    <div class="text-2xl my-2">↓</div>
+                    <div class="model-element data-output mx-auto">Reclass_Soil</div>
+                </div>
+            </div>
+
+            <!-- Final Combination Stage -->
+            <div class="col-span-12 my-4 border-t-2 border-dashed border-gray-300"></div>
+
+            <div class="col-span-12 text-center">
+                <div class="text-2xl mb-4">↓</div>
+                <div class="model-element tool mx-auto" style="background-color: #fee2e2; border-color: #f87171; min-width: 250px;">
+                    أداة التحليل الموزون (Weighted Overlay)
+                </div>
+                <div class="text-xs mt-2 text-gray-500">يتم إعطاء وزن لكل معيار حسب درجة تأثيره</div>
+                <div class="text-2xl mt-2">↓</div>
+            </div>
+
+            <div class="col-span-12 flex justify-center">
+                 <div class="model-element data-output" style="background-color: #fecaca; border-color: #f87171; min-width: 300px;">خريطة مناطق التعرض لخطر السيول</div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
+```
+```
